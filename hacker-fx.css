@@ -1,0 +1,298 @@
+/* ============================================================
+   HACKER-FX.CSS — Rebellion Academy add-on theme layer
+   fsociety-grade animation & interaction FX.
+   Load AFTER your main stylesheet. Pure CSS, zero JS required.
+   ============================================================ */
+
+:root{
+  --hfx-green:      #00ff8c;
+  --hfx-green-dim:  #00c46b;
+  --hfx-cyan:       #00e5ff;
+  --hfx-magenta:    #ff2e88;
+  --hfx-bg:         #04070a;
+  --hfx-line:       rgba(0,255,140,0.15);
+  --hfx-ease:       cubic-bezier(.16,1,.3,1);
+}
+
+/* ---------- 1. Global smoothness ---------- */
+html{ scroll-behavior:smooth; }
+
+*, *::before, *::after{
+  transition-timing-function: var(--hfx-ease);
+}
+
+a, button, .glass, .neon-border, [class*="rounded"]{
+  transition: transform .25s var(--hfx-ease),
+              box-shadow .25s var(--hfx-ease),
+              border-color .25s var(--hfx-ease),
+              background-color .25s var(--hfx-ease),
+              color .25s var(--hfx-ease),
+              opacity .25s var(--hfx-ease);
+}
+
+::selection{
+  background: var(--hfx-green);
+  color: #000;
+  text-shadow: none;
+}
+
+/* custom scrollbar */
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:#050a08; }
+::-webkit-scrollbar-thumb{
+  background: linear-gradient(var(--hfx-green-dim), var(--hfx-cyan));
+  border-radius: 6px;
+  border: 2px solid #050a08;
+}
+::-webkit-scrollbar-thumb:hover{ background: var(--hfx-green); }
+*{ scrollbar-color: var(--hfx-green-dim) #050a08; scrollbar-width: thin; }
+
+/* ---------- 2. Page-load boot sequence ---------- */
+@keyframes hfx-boot-in{
+  0%   { opacity:0; filter: brightness(2) blur(6px); }
+  60%  { opacity:1; filter: brightness(1.1) blur(0); }
+  100% { opacity:1; filter: brightness(1) blur(0); }
+}
+body{
+  animation: hfx-boot-in .7s var(--hfx-ease) both;
+}
+
+/* ---------- 3. CRT scanline + flicker overlay ---------- */
+.hfx-crt{
+  pointer-events:none;
+  position:fixed; inset:0; z-index:9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,255,140,0.035) 0px,
+    rgba(0,255,140,0.035) 1px,
+    transparent 2px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+  opacity:.5;
+}
+.hfx-crt::after{
+  content:"";
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.55) 100%);
+}
+@keyframes hfx-flicker{
+  0%,100%{ opacity:.98; }
+  8%{ opacity:.86; }
+  9%{ opacity:.98; }
+  50%{ opacity:.95; }
+  52%{ opacity:.9; }
+}
+.hfx-crt{ animation: hfx-flicker 6s infinite; }
+
+/* ---------- 4. Neon text — supercharged ---------- */
+.neon-text, .neon-text-green, .hfx-neon{
+  text-shadow:
+    0 0 4px currentColor,
+    0 0 12px currentColor,
+    0 0 28px var(--hfx-green-dim);
+  animation: hfx-neon-breathe 3.4s ease-in-out infinite;
+}
+@keyframes hfx-neon-breathe{
+  0%,100%{ filter: brightness(1); }
+  50%{ filter: brightness(1.25); }
+}
+
+/* Glitch headline — add class="hfx-glitch" and duplicate text in data-text */
+.hfx-glitch{
+  position:relative;
+  display:inline-block;
+}
+.hfx-glitch::before,
+.hfx-glitch::after{
+  content: attr(data-text);
+  position:absolute; left:0; top:0;
+  width:100%; height:100%;
+  overflow:hidden;
+  background: transparent;
+}
+.hfx-glitch::before{
+  color: var(--hfx-cyan);
+  clip-path: inset(0 0 55% 0);
+  animation: hfx-glitch-a 3.2s infinite linear;
+}
+.hfx-glitch::after{
+  color: var(--hfx-magenta);
+  clip-path: inset(55% 0 0 0);
+  animation: hfx-glitch-b 2.6s infinite linear;
+}
+@keyframes hfx-glitch-a{
+  0%,89%,100%{ transform:translate(0,0); opacity:0; }
+  90%{ transform:translate(-2px,-1px); opacity:.8; }
+  92%{ transform:translate(2px,1px); opacity:.8; }
+  94%{ transform:translate(-1px,0); opacity:0; }
+}
+@keyframes hfx-glitch-b{
+  0%,93%,100%{ transform:translate(0,0); opacity:0; }
+  94%{ transform:translate(2px,1px); opacity:.8; }
+  96%{ transform:translate(-2px,-1px); opacity:.8; }
+  98%{ transform:translate(1px,0); opacity:0; }
+}
+
+/* ---------- 5. Terminal typing cursor ---------- */
+.hfx-cursor::after{
+  content:"█";
+  margin-left:2px;
+  color: var(--hfx-green);
+  animation: hfx-blink 1s steps(1) infinite;
+}
+@keyframes hfx-blink{ 0%,49%{ opacity:1; } 50%,100%{ opacity:0; } }
+
+/* ---------- 6. Card / glass hover lift + sweep ---------- */
+.glass, .glass-strong, .rounded-2xl, .rounded-xl{
+  position:relative;
+  overflow:hidden;
+}
+.glass:hover, .glass-strong:hover, a.rounded-2xl:hover, a.rounded-xl:hover{
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px -8px rgba(0,255,140,.25), 0 0 0 1px var(--hfx-line);
+}
+.glass::before, .glass-strong::before{
+  content:"";
+  position:absolute; top:0; left:-120%;
+  width:60%; height:100%;
+  background: linear-gradient(115deg, transparent, rgba(0,255,140,.12), transparent);
+  transform: skewX(-20deg);
+  transition: left .6s var(--hfx-ease);
+  pointer-events:none;
+}
+.glass:hover::before, .glass-strong:hover::before{ left:130%; }
+
+/* ---------- 7. Neon border pulse ---------- */
+.neon-border{
+  position:relative;
+}
+.neon-border:hover{
+  box-shadow: 0 0 0 1px var(--hfx-green), 0 0 18px rgba(0,255,140,.55);
+}
+@keyframes hfx-border-pulse{
+  0%,100%{ box-shadow: 0 0 0 1px var(--hfx-green-dim), 0 0 6px rgba(0,255,140,.25); }
+  50%{ box-shadow: 0 0 0 1px var(--hfx-green), 0 0 16px rgba(0,255,140,.5); }
+}
+.neon-border{ animation: hfx-border-pulse 3s ease-in-out infinite; }
+
+/* ---------- 8. Buttons — primary CTA ---------- */
+.bg-primary{
+  position:relative;
+  overflow:hidden;
+}
+.bg-primary:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--hfx-green), 0 8px 24px -6px rgba(0,255,140,.5);
+}
+.bg-primary:active{ transform: translateY(0) scale(.97); }
+
+/* generic link/button micro-interaction */
+a, button{
+  will-change: transform;
+}
+a:active, button:active{ transform: scale(.97); }
+
+/* ---------- 9. Grid background drift ---------- */
+.grid-bg{
+  background-image:
+    linear-gradient(var(--hfx-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hfx-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: hfx-grid-drift 18s linear infinite;
+}
+@keyframes hfx-grid-drift{
+  0%{ background-position: 0 0, 0 0; }
+  100%{ background-position: 32px 32px, 32px 32px; }
+}
+
+/* ---------- 10. Scan-lines sweep ---------- */
+.scan-lines{
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent 3px,
+    rgba(0,255,140,.05) 3px, rgba(0,255,140,.05) 4px
+  );
+  position:relative;
+}
+.scan-lines::after{
+  content:"";
+  position:absolute; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--hfx-green), transparent);
+  opacity:.6;
+  animation: hfx-scan-sweep 5s linear infinite;
+}
+@keyframes hfx-scan-sweep{
+  0%{ top:0%; }
+  100%{ top:100%; }
+}
+
+/* ---------- 11. Progress / percentage bars ---------- */
+.hfx-bar{
+  height:6px; width:100%;
+  background: rgba(0,255,140,.08);
+  border-radius:999px;
+  overflow:hidden;
+  position:relative;
+}
+.hfx-bar > span{
+  display:block; height:100%;
+  background: linear-gradient(90deg, var(--hfx-green-dim), var(--hfx-green));
+  box-shadow: 0 0 10px var(--hfx-green);
+  transition: width .6s var(--hfx-ease);
+}
+
+/* ---------- 12. Route/page transition helper ---------- */
+@keyframes hfx-fade-up{
+  from{ opacity:0; transform: translateY(10px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+main > section, main > *{
+  animation: hfx-fade-up .5s var(--hfx-ease) both;
+}
+main > section:nth-child(1){ animation-delay:.02s; }
+main > section:nth-child(2){ animation-delay:.08s; }
+main > section:nth-child(3){ animation-delay:.14s; }
+main > section:nth-child(4){ animation-delay:.2s; }
+main > section:nth-child(5){ animation-delay:.26s; }
+
+/* ---------- 13. Focus-visible — accessible neon ring ---------- */
+:focus-visible{
+  outline: 2px solid var(--hfx-green);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- 14. Status pill (online/secure indicators) ---------- */
+.hfx-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color: var(--hfx-green);
+}
+.hfx-pill::before{
+  content:"";
+  width:7px; height:7px; border-radius:50%;
+  background: var(--hfx-green);
+  box-shadow: 0 0 6px var(--hfx-green), 0 0 12px var(--hfx-green);
+  animation: hfx-blink-soft 1.6s ease-in-out infinite;
+}
+@keyframes hfx-blink-soft{
+  0%,100%{ opacity:1; } 50%{ opacity:.35; }
+}
+
+/* ---------- 15. Reduced motion — respect user preference ---------- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 16. Mobile tuning ---------- */
+@media (max-width: 640px){
+  .hfx-crt{ opacity:.35; }
+  .glass:hover, .glass-strong:hover{ transform:none; }
+}
